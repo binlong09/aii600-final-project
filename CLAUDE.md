@@ -204,3 +204,37 @@ no added slides. The student's ideas map onto them like this:
   is "not sure" about the "assumption I trust least" sentence (draft: flat
   price level inside the 12-month window); whether to show the assessed
   value as a second baseline; the rule for picking live listings (Step 4).
+- 2026-11-29: professor's comment (issue 1) being addressed. Student chose:
+  offer = 10% quantile from quantile regression on log price, same eight
+  features; linear regression with cut points stays as the comparison; main
+  score is the average loss per house (9 x dollars above, 1 x dollars below);
+  scores renamed to "offer above the sale price" and "offer within 5% below
+  the sale price", never called houses won or bought; houses above $1.5
+  million shown two ways (linear middle estimate, sale price). See the two
+  decisions.md entries dated 2026-11-29. This replaces the plan items above
+  that say "overpaid", "close offers", and "quantile regression is an
+  alternative". Talk sentence: "the price that only 10% of similar houses
+  sold below." house_model.py has the new functions, practice test done.
+  Not done yet: test scoring (second look, once), notebook, proposal
+  wording, reply on the issue.
+- This clone was made fresh on 2026-11-29. STUDY_NOTES.md was restarted.
+  The machine has Python 3.13.17, the repo pins 3.13.18.
+- 2026-11-30: test sales scored for the quantile regression (second look,
+  once). 10% level, 5,816 sales, average loss per house: rule of thumb
+  322,689, linear 213,558, quantile 205,389. Offer above the sale price: 541,
+  485, 437 (7.5%). Above $1.5 million by linear middle estimate (649): 114,
+  96 (14.8%), 58 (8.9%). Student chose: low, middle, high all from quantile
+  regression (10%, 50%, 90%); 5% and 25% rows scored with the same loss; the
+  5 test houses where the 5% estimate is above the 10% estimate are left and
+  stated; notebook sections renamed to "Linear regression"; the proposal now
+  defines "better" as the lower average loss per house. Committed and pushed.
+  The student does NOT want a reply posted on issue 1: the answer to the
+  professor is given in the class presentation.
+- Still open: calibration check, Beta range, noise versus bias note (explain
+  first; the test result of 7.5% against the 10% aim belongs there);
+  "assumption I trust least" (recommended: prices after the data look like
+  the last 12 months); PROPOSAL.md line 5 lists "sale date" as a feature but
+  the model has none; fig/layers.png does not exist yet; Python 3.13.17 on
+  this machine against the 3.13.18 pin; assessed value as second baseline;
+  rule for picking live listings (Step 4); the Talk plan section above still
+  uses the old score names and must follow the 2026-11-29 entries.

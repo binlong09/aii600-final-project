@@ -6,7 +6,7 @@ A model that uses size, age, lot, location, property type, and sale date makes b
 
 The quantity I estimate is the sale price of a house, in dollars, for houses sold in the months after my training data ends. I give a low, a middle, and a high estimate. I will fix the number of test months before I fit any model.
 
-"Better" means this. Both methods make an offer at the same comfort level, for example at most a 10% chance of paying more than the sale price. On held-out sales, the better method overpays no more often, overpays by fewer dollars, and makes more close offers. A close offer is between 95% and 100% of the sale price. This is a simplification of real bidding.
+"Better" means this. Both methods make an offer at the same comfort level, for example an offer above the sale price at most 10% of the time. On held-out sales, the better method has the lower average loss per house, where a dollar offered above the sale price counts 9 and a dollar offered below it counts 1. I also report how often the offer is above the sale price, by how many dollars, and how often it is within 5% below the sale price. The recorded sale price is the highest bid, so an offer below it lost the house. None of these numbers is a share of houses bought. This is a simplification of real bidding.
 
 ## Data
 
@@ -23,8 +23,8 @@ The county's disclaimer reserves all rights and allows copies for internal or pe
 
 ## Decision affected by the model
 
-I am the one who acts. I am searching for a house within about 20 miles of Reston. For a listed house, I decide the most I should offer. My offer is the model's low estimate at my comfort level. I call a listing undervalued when its asking price is below that low estimate, and those are the houses I visit first.
+I am the one who acts. I am searching for a house within about 20 miles of Reston. For a listed house, I decide the most I should offer. My offer is the low estimate at my comfort level. It comes from a quantile regression: the price that only 10% of similar houses sold below. A linear regression is the comparison. I call a listing undervalued when its asking price is below that low estimate, and those are the houses I visit first.
 
-Overpaying is the costlier mistake. I would rather pass on a good deal than overpay. A 10% comfort level means that a dollar overpaid counts 9 times as much as a dollar offered too low (0.90 divided by 0.10 is 9). I give no extra cost to losing a house. I will compare 5%, 10%, and 25% before I fix the level.
+Overpaying is the costlier mistake. I would rather pass on a good deal than overpay. A 10% comfort level means that a dollar offered above the sale price counts 9 times as much as a dollar offered below it (0.90 divided by 0.10 is 9). I give no extra cost to losing a house. I will compare 5%, 10%, and 25% before I fix the level.
 
 The model is a screening tool for which houses to visit. It does not replace an inspection or an agent.

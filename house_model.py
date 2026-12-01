@@ -7,7 +7,11 @@ Two methods give a "fair price" for a house:
 - the model: a linear regression on the log of the sale price.
 
 Both get low and high estimates the same way, from how far their fair
-prices were from real prices on training sales. The offer is a low estimate.
+prices were from real prices on training sales.
+
+A third method, the quantile regression, fits the low estimate directly.
+Since 2026-11-29 my offer is its 10% estimate: the price that only 10% of
+similar houses sold below. The linear regression is the comparison.
 
 Every choice in this file is written down in decisions.md.
 """
@@ -33,6 +37,21 @@ OFFER_LEVELS = [0.05, 0.10, 0.25]                  # comfort levels I compare
 ALL_LEVELS = [0.05, 0.10, 0.25, 0.50, 0.75, 0.90]  # cut points I read off
 CLOSE_FROM = 0.95              # an offer from 95% to 100% of the price is "close"
 POOLED_ZIP = "small zips"      # the name of the group of small zip codes
+# My loss, in dollars. A dollar offered above the sale price counts 9, a
+# dollar offered below it counts 1. 1 / (1 + 9) = 0.10, so the offer that
+# makes this loss smallest is the 10% quantile of the sale price.
+OVER_WEIGHT = 9
+UNDER_WEIGHT = 1
+HIGH_PRICE = 1_500_000         # the professor asked for houses above this
+# The quantile regression is fitted at these levels: three offers to
+# compare, the middle (50%), and the high estimate (90%).
+QUANTILE_LEVELS = [0.05, 0.10, 0.25, 0.50, 0.90]
+# The practice test uses training sales only. Methods learn from the 12
+# months before PRACTICE_START and are scored on the sales from then on.
+PRACTICE_LEARN_START = "2024-09-01"
+PRACTICE_START = "2025-09-01"
+PRICE_BANDS = [0, 750_000, HIGH_PRICE, np.inf]
+PRICE_BAND_NAMES = ["under $750k", "$750k to $1.5M", "above $1.5M"]
 
 
 # ---------------------------------------------------------------- data
@@ -83,6 +102,17 @@ def training_window(train, start=WINDOW_START):
     would pull every estimate down.
     """
     return train[train["sale_date"] >= start]
+
+
+def practice_split(train, learn_start=PRACTICE_LEARN_START, start=PRACTICE_START):
+    """A practice test made of training sales only.
+
+    Why: settings must be fixed before the test sales are scored, so I
+    need a place to try them that the test sales are not part of.
+    """
+    practice = train[train["sale_date"] >= start]
+    learn = train[(train["sale_date"] >= learn_start) & (train["sale_date"] < start)]
+    return learn, practice
 
 
 def error_spread_by_size(sales, groups=5):
@@ -218,6 +248,56 @@ def worked_example(one_house, model):
     return table
 
 
+# ---------------------------------------------------------------- quantile regression
+
+def fit_quantile_model(window, levels=OFFER_LEVELS):
+    """Fit one quantile regression on log price for each level.
+
+    Same features and same zip groups as the linear regression, so the
+    only difference between the two models is how the low estimate is
+    made. Here each feature can move the low estimate itself, so the
+    discount can be wider where prices spread more.
+    """
+    zips = zip_groups(window)
+    features = build_features(window, zips)
+    log_price = np.log(window["price"])
+    fits = {level: sm.QuantReg(log_price, features).fit(q=level) for level in levels}
+    return {"zips": zips, "fits": fits}
+
+
+def quantile_estimate(houses, qmodel, level):
+    """The price a house sells below with chance `level`, in dollars.
+
+    The 10% point of the log price, turned back with e to the power, is
+    the 10% point of the price. Sorting prices or their logs gives the
+    same order.
+    """
+    log_quantile = qmodel["fits"][level].predict(build_features(houses, qmodel["zips"]))
+    return np.exp(log_quantile)
+
+
+def quantile_offers(houses, qmodel, levels=OFFER_LEVELS):
+    """One column of offers per comfort level, from the quantile model."""
+    return pd.DataFrame({level: quantile_estimate(houses, qmodel, level) for level in levels})
+
+
+def cut_point_offers(fair_price, property_type, cut_points, levels=OFFER_LEVELS):
+    """One column of offers per comfort level, from a fair price and cut points."""
+    return pd.DataFrame({level: estimate_at_level(fair_price, property_type, cut_points, level)
+                         for level in levels})
+
+
+def count_crossings(offers):
+    """How many houses have a lower level's estimate above a higher level's.
+
+    Each level is fitted on its own, so nothing forces the 5% estimate to
+    stay below the 10% estimate. This counts where it does not.
+    """
+    levels = sorted(offers.columns)
+    return {f"{low:.0%} above {high:.0%}": int((offers[low] > offers[high]).sum())
+            for low, high in zip(levels[:-1], levels[1:])}
+
+
 # ---------------------------------------------------------------- low and high estimates
 
 def fit_cut_points(price, fair_price, property_type, levels=ALL_LEVELS):
@@ -256,11 +336,20 @@ def score_offers(offer, price):
 
     Overpaid: the offer is above the sale price. Close: the offer is from
     95% to 100% of the sale price. This simplifies real bidding.
+
+    The recorded sale price is the highest bid. An offer below it lost the
+    house, so none of these numbers is a share of houses bought.
+
+    Loss for one house = 9 x dollars the offer is above the price
+                       + 1 x dollars the offer is below the price.
+    Only one of the two terms is not zero for any one house.
     """
     overpaid = offer > price
     close = (offer >= CLOSE_FROM * price) & (offer <= price)
     dollars_over = (offer - price)[overpaid]
+    dollars_under = (price - offer)[~overpaid]
     count = len(price)
+    loss = OVER_WEIGHT * dollars_over.sum() + UNDER_WEIGHT * dollars_under.sum()
     return {
         "sales": count,
         "overpaid_count": int(overpaid.sum()),
@@ -270,6 +359,8 @@ def score_offers(offer, price):
         "close_count": int(close.sum()),
         "close_percent": 100 * close.mean(),
         "median_offer_percent_of_price": 100 * (offer / price).median(),
+        "avg_dollars_under_all_offers": dollars_under.sum() / count,
+        "avg_loss_per_house": loss / count,
     }
 
 
@@ -293,18 +384,142 @@ def score_by_group(houses, fair_price, cut_points, groups, level=0.10):
     return pd.DataFrame(rows).T
 
 
+def score_offer_table(offers, price):
+    """One row of scores per comfort level, for offers given directly.
+
+    `offers` has one column per level. The quantile model has no cut
+    points, so its offers come in this way.
+    """
+    rows = {f"{level:.0%}": score_offers(offers[level], price) for level in offers.columns}
+    return pd.DataFrame(rows).T.rename_axis("comfort_level")
+
+
+def score_offers_by_group(offer, price, groups):
+    """The scores of one column of offers, split by a grouping column."""
+    rows = {name: score_offers(offer[index], price[index])
+            for name, index in groups.groupby(groups, observed=True).groups.items()}
+    return pd.DataFrame(rows).T
+
+
+def high_price_marks(houses, linear_fair_price, limit=HIGH_PRICE):
+    """Mark houses above the limit in two ways.
+
+    By the linear model's middle estimate: known before the sale, so this
+    is the group I can recognise on a real listing. By sale price: the
+    literal reading, but it uses the answer, and a house that sold high
+    is less likely to have an offer above its price.
+    """
+    return pd.DataFrame({"by_middle_estimate": linear_fair_price > limit,
+                         "by_sale_price": houses["price"] > limit})
+
+
 def readable_scores(scores):
-    """The same scores as text, with the count next to every share."""
+    """The same scores as text, with the count next to every share.
+
+    The names say what was counted. An offer below the sale price lost
+    the house, so no column is a share of houses bought.
+    """
     sales = scores["sales"].astype(int)
     return pd.DataFrame({
-        "overpaid": [f"{int(n):,} of {s:,} ({p:.1f}%)" for n, s, p in
+        "offer above the sale price": [f"{int(n):,} of {s:,} ({p:.1f}%)" for n, s, p in
                      zip(scores["overpaid_count"], sales, scores["overpaid_percent"])],
-        "avg $ over, when overpaid": scores["avg_dollars_over_when_overpaid"].map("{:,.0f}".format),
-        "avg $ over, all offers": scores["avg_dollars_over_all_offers"].map("{:,.0f}".format),
-        "close offers": [f"{int(n):,} of {s:,} ({p:.1f}%)" for n, s, p in
+        "avg $ above, when above": scores["avg_dollars_over_when_overpaid"].map("{:,.0f}".format),
+        "avg loss per house": scores["avg_loss_per_house"].map("{:,.0f}".format),
+        "offer within 5% below the sale price": [f"{int(n):,} of {s:,} ({p:.1f}%)" for n, s, p in
                          zip(scores["close_count"], sales, scores["close_percent"])],
         "median offer, % of price": scores["median_offer_percent_of_price"].map("{:.1f}%".format),
     }, index=scores.index)
+
+
+# ---------------------------------------------------------------- three methods side by side
+
+def fit_three_methods(learn, levels=QUANTILE_LEVELS):
+    """Fit the rule of thumb, the linear regression, and the quantile regression.
+
+    Everything is learned from `learn` only: medians, coefficients, cut points.
+    """
+    medians = fit_zip_medians(learn)
+    model = fit_model(learn)
+    kind = learn["property_type"]
+    return {"medians": medians,
+            "baseline_cuts": fit_cut_points(learn["price"], baseline_fair_price(learn, medians), kind),
+            "model": model,
+            "model_cuts": fit_cut_points(learn["price"], model_fair_price(learn, model), kind),
+            "qmodel": fit_quantile_model(learn, levels)}
+
+
+def three_method_offers(fitted, houses, levels=OFFER_LEVELS):
+    """The offers of the three methods for the same houses, one table each."""
+    kind = houses["property_type"]
+    rule = baseline_fair_price(houses, fitted["medians"])
+    linear = model_fair_price(houses, fitted["model"])
+    return {"rule of thumb": cut_point_offers(rule, kind, fitted["baseline_cuts"], levels),
+            "linear regression": cut_point_offers(linear, kind, fitted["model_cuts"], levels),
+            "quantile regression": quantile_offers(houses, fitted["qmodel"], levels)}
+
+
+def compare_methods(offers, price):
+    """Readable scores for every method at every comfort level, level by level."""
+    tables = {name: readable_scores(score_offer_table(table, price)) for name, table in offers.items()}
+    stacked = pd.concat(tables, names=["method"]).swaplevel()
+    levels = next(iter(offers.values())).columns
+    return stacked.loc[[(f"{level:.0%}", name) for level in levels for name in offers]]
+
+
+def compare_groups(offers, price, groups, level=0.10):
+    """Readable scores at one comfort level for every method, split by a grouping column."""
+    tables = {name: readable_scores(score_offers_by_group(table[level], price, groups))
+              for name, table in offers.items()}
+    stacked = pd.concat(tables, names=["method", "group"]).swaplevel()
+    return stacked.sort_index(level="group", sort_remaining=False)
+
+
+def high_price_labels(marks, column, limit=HIGH_PRICE):
+    """Turn one yes/no column of `high_price_marks` into group names for a table."""
+    names = {True: f"above ${limit:,}", False: f"${limit:,} or less"}
+    return marks[column].map(names)
+
+
+def price_band_table(offers, price, property_type, linear_fair_price, level=0.10):
+    """How often each method's offer was above the sale price, by type and price band.
+
+    The band is by the linear model's middle estimate, which is known
+    before the sale. This shows where the two discounts differ.
+    """
+    band = pd.cut(linear_fair_price, PRICE_BANDS, labels=PRICE_BAND_NAMES)
+    keys = [property_type, band.rename("band")]
+    table = pd.DataFrame({"sales": price.groupby(keys, observed=True).size()})
+    for name, offer_table in offers.items():
+        above = (offer_table[level] > price).groupby(keys, observed=True)
+        table[name] = [f"{int(n)} ({100 * share:.1f}%)" for n, share in zip(above.sum(), above.mean())]
+    return table
+
+
+def quantile_coefficient_table(model, qmodel, levels=(0.10, 0.50, 0.90)):
+    """The non-zip coefficients of the linear regression next to the quantile ones.
+
+    A coefficient that is smaller at 10% than at 90% means the feature
+    widens the range from the low to the high estimate.
+    """
+    table = pd.DataFrame({"linear (middle)": model["result"].params})
+    for level in levels:
+        table[f"quantile {level:.0%}"] = qmodel["fits"][level].params
+    return table[~table.index.str.startswith("zip_")]
+
+
+def low_middle_high(houses, fitted):
+    """Low (10%), middle, and high (90%) estimates of both models for some houses."""
+    kind = houses["property_type"]
+    fair = model_fair_price(houses, fitted["model"])
+    cuts, qmodel = fitted["model_cuts"], fitted["qmodel"]
+    return pd.DataFrame({
+        ("linear regression", "low 10%"): estimate_at_level(fair, kind, cuts, 0.10),
+        ("linear regression", "middle"): fair,
+        ("linear regression", "high 90%"): estimate_at_level(fair, kind, cuts, 0.90),
+        ("quantile regression", "low 10%"): quantile_estimate(houses, qmodel, 0.10),
+        ("quantile regression", "middle 50%"): quantile_estimate(houses, qmodel, 0.50),
+        ("quantile regression", "high 90%"): quantile_estimate(houses, qmodel, 0.90),
+    })
 
 
 # ---------------------------------------------------------------- checks for a later step
