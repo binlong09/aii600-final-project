@@ -134,3 +134,10 @@ This file is the history of the project. Append an entry when a choice changes t
 - Why. My professor wrote by email that each talk is 6 minutes, that the template is a suggestion for the structure, and that I cannot have more than 2 to 4 slides. With a title slide I had five. His words do not say whether a title slide counts, so I chose the deck that is inside the limit under any reading. The four required parts all stay.
 - Alternative. Why this, not that. I rejected keeping the title slide and hoping it does not count, because if it counts I am over the limit. I rejected merging Risk and Value into one slide, because that slide gets crowded and Risk is where I answer the point that a sale price is the highest bid. I rejected moving to PowerPoint, because the Quarto file is already in the repo and renders to one HTML file.
 - Revisit. If my professor says the title slide does not count, I can put it back with two lines in `presentation.qmd` and render again.
+
+## 2026-12-02: Plainer words for the action on my first slide
+
+- Decision. The first line of my Action slide now reads: "Offer the low estimate. Out of 10 similar houses, only 1 sold for less than this price. Visit first the listings that ask less than it."
+- Why. The old line, "the price that only 10% of similar houses sold below", was hard for me to say and hard to follow when heard once. "1 out of 10" is the same statement in counts.
+- Alternative. Why this, not that. I rejected keeping the old line on the slide and explaining it only in speech, because I want the slide and my spoken words to match.
+- Revisit. If someone asks for the exact statement, it is: my offer is the 10% quantile of the sale price, given the features of the house.
