@@ -276,6 +276,20 @@ def quantile_estimate(houses, qmodel, level):
     return np.exp(log_quantile)
 
 
+def worked_quantile_example(one_house, qmodel, level=0.10):
+    """Each term of one quantile line for one house: value, coefficient, product.
+
+    The same table as `worked_example`, with the coefficients of the line
+    my offer comes from. The sum of the last column is the log of the estimate.
+    """
+    values = build_features(one_house, qmodel["zips"]).iloc[0]
+    params = qmodel["fits"][level].params
+    used = values[values != 0].index
+    table = pd.DataFrame({"value": values[used], "coefficient": params[used]})
+    table["value_x_coefficient"] = table["value"] * table["coefficient"]
+    return table
+
+
 def quantile_offers(houses, qmodel, levels=OFFER_LEVELS):
     """One column of offers per comfort level, from the quantile model."""
     return pd.DataFrame({level: quantile_estimate(houses, qmodel, level) for level in levels})

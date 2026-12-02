@@ -299,3 +299,9 @@ no added slides. The student's ideas map onto them like this:
   a six minute script in STUDY_NOTES.md. See decisions.md 2026-12-02.
   Rendered again and pushed. STUDY_NOTES.md is gitignored, so it does not
   reach a second machine through git.
+- 2026-12-02: the Action slide's first line is now "Offer the low estimate.
+  Out of 10 similar houses, only 1 sold for less than this price. Visit
+  first the listings that ask less than it." (decisions.md 2026-12-02).
+  The notebook has one more cell in "Two live listings": the low estimate
+  of both listings term by term (hm.worked_quantile_example). The talk
+  script (version 3, casual, with inline answers) is in STUDY_NOTES.md.
