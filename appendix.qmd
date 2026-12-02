@@ -11,7 +11,7 @@ format:
 
 ## Backup 1: the coefficients {.smaller}
 
-These pages are not part of my four slides. I open them only if someone asks. The numbers are copied from `analysis.ipynb`, section "Coefficients next to the linear regression".
+The numbers are copied from `analysis.ipynb`, section "Coefficients next to the linear regression".
 
 | Feature | Linear (middle) | Quantile 10% | Quantile 50% | Quantile 90% |
 |---|---|---|---|---|
