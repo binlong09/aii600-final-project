@@ -522,36 +522,137 @@ def low_middle_high(houses, fitted):
     })
 
 
-# ---------------------------------------------------------------- checks for a later step
+# ---------------------------------------------------------------- calibration, Beta ranges, noise
 
-def calibration_table(houses, fair_price, cut_points, levels=ALL_LEVELS):
-    """How often real prices fell below each estimate. Honest estimates match the level."""
-    price = houses["price"]
-    rows = {}
-    for level in levels:
-        estimate = estimate_at_level(fair_price, houses["property_type"], cut_points, level)
-        below = price < estimate
-        rows[f"{level:.0%}"] = {"below_count": int(below.sum()), "sales": len(price),
-                                "below_percent": 100 * below.mean()}
-    return pd.DataFrame(rows).T.rename_axis("estimate_level")
-
-
-def range_coverage(houses, fair_price, cut_points, low=0.10, high=0.90):
-    """How often the real price was inside the range from the low to the high estimate."""
-    kind = houses["property_type"]
-    inside = ((houses["price"] >= estimate_at_level(fair_price, kind, cut_points, low))
-              & (houses["price"] <= estimate_at_level(fair_price, kind, cut_points, high)))
-    return {"inside_count": int(inside.sum()), "sales": len(inside),
-            "inside_percent": 100 * inside.mean()}
-
-
-def beta_interval(successes, trials, mass=0.90):
+def beta_interval(successes, trials, mass=0.95):
     """Range for a true share after seeing `successes` out of `trials`.
 
     Start from a uniform prior, Beta(1, 1): every share from 0 to 1 is
     equally likely before the data. After the data it is
     Beta(1 + successes, 1 + failures). Returns the middle `mass` of it.
+    I use the middle 95%, the most common choice.
     """
     tail = (1 - mass) / 2
     posterior = stats.beta(1 + successes, 1 + trials - successes)
     return posterior.ppf(tail), posterior.ppf(1 - tail)
+
+
+def beta_range_table(counts, target=0.10):
+    """One Beta range per row, from counts of yes out of all.
+
+    `counts` maps a row name to (yes, all). The last column says whether
+    the share I aimed at is inside the range. If it is outside, the gap
+    is more than the luck of this sample.
+    """
+    rows = {}
+    for name, (yes, total) in counts.items():
+        low, high = beta_interval(yes, total)
+        rows[name] = {"count": f"{yes:,} of {total:,}",
+                      "share": f"{100 * yes / total:.1f}%",
+                      "95% range": f"{100 * low:.1f}% to {100 * high:.1f}%",
+                      f"{target:.0%} inside": "yes" if low <= target <= high else "no"}
+    return pd.DataFrame(rows).T
+
+
+def linear_estimates(houses, fitted, levels=QUANTILE_LEVELS):
+    """The linear regression's estimates at several levels, from its cut points."""
+    fair = model_fair_price(houses, fitted["model"])
+    return cut_point_offers(fair, houses["property_type"], fitted["model_cuts"], levels)
+
+
+def calibration_of_estimates(estimates, price, low=0.10, high=0.90):
+    """How often the sale price was below each estimate, and inside the range.
+
+    `estimates` has one column per level. A price below the estimate is
+    the same event as "the offer is above the sale price", so the 10% row
+    agrees with the scores. Honest estimates match their level.
+    """
+    rows = {}
+    for level in estimates.columns:
+        below = estimates[level] > price
+        rows[f"price below the {level:.0%} estimate"] = {
+            "should be": f"{level:.0%}", "count": int(below.sum()), "sales": len(price)}
+    inside = (price >= estimates[low]) & (price <= estimates[high])
+    rows[f"price from the {low:.0%} to the {high:.0%} estimate"] = {
+        "should be": f"{high - low:.0%}", "count": int(inside.sum()), "sales": len(price)}
+    return pd.DataFrame(rows).T
+
+
+def calibration_side_by_side(tables):
+    """Several calibration tables next to each other, as "count of sales (share)"."""
+    first = next(iter(tables.values()))
+    out = pd.DataFrame({"should be": first["should be"]})
+    for name, table in tables.items():
+        out[name] = [f"{int(n):,} of {int(s):,} ({100 * n / s:.1f}%)"
+                     for n, s in zip(table["count"], table["sales"])]
+    return out
+
+
+def period_row(houses, middle, offer=None):
+    """One period of sales: price level, and how the model sat against it.
+
+    Price divided by the middle estimate compares each house with similar
+    houses, so it does not move when the mix of houses sold changes. The
+    median price per square foot does move with the mix.
+    """
+    row = {"sales": f"{len(houses):,}",
+           "median $ per sq ft": f"{houses['price_per_sqft'].median():.0f}",
+           "median price / middle estimate": f"{(houses['price'] / middle).median():.3f}",
+           "offer above the sale price": ""}
+    if offer is not None:
+        above = offer > houses["price"]
+        row["offer above the sale price"] = f"{int(above.sum())} ({100 * above.mean():.1f}%)"
+    return row
+
+
+def drift_table(window, test, qmodel, level=0.10):
+    """The learning window by quarter, then each test month: did the price level move?
+
+    The model has no term for the sale date. If prices sit above the
+    window's level, real prices are above the middle estimate and my
+    offers are above the sale price less often than I aimed for.
+    """
+    window_middle = quantile_estimate(window, qmodel, 0.50)
+    rows = {"learning window, all": period_row(window, window_middle)}
+    for quarter, part in window.groupby(window["sale_date"].dt.to_period("Q")):
+        rows[f"learning window {quarter}"] = period_row(part, window_middle[part.index])
+    middle = quantile_estimate(test, qmodel, 0.50)
+    offer = quantile_estimate(test, qmodel, level)
+    for month, part in test.groupby(test["sale_date"].dt.to_period("M")):
+        rows[f"test {month}"] = period_row(part, middle[part.index], offer[part.index])
+    rows["test, all months"] = period_row(test, middle, offer)
+    return pd.DataFrame(rows).T
+
+
+def monthly_ratio(window, test, qmodel):
+    """Median of price / middle estimate for each month, window and test.
+
+    Why by month: the plot of these values shows whether the gap between
+    real prices and the model follows the season. One row per month.
+    """
+    parts = []
+    for period, houses in [("learning window", window), ("test sales", test)]:
+        ratio = houses["price"] / quantile_estimate(houses, qmodel, 0.50)
+        month = houses["sale_date"].dt.to_period("M").dt.to_timestamp()
+        table = ratio.groupby(month).agg(sales="size", median_ratio="median")
+        table["period"] = period
+        parts.append(table)
+    return pd.concat(parts).rename_axis("month")
+
+
+def zip_size_groups(houses, medians, few=100):
+    """Label each house by how many learning window sales its zip code had.
+
+    Why: an estimate for a zip code with few sales rests on less data.
+    That is noise, and it should shrink with more sales.
+    """
+    window_sales = houses["zip"].map(medians["zip_sales"]).fillna(0)
+    names = {True: f"zip codes with fewer than {few} window sales", False: f"zip codes with {few} or more"}
+    return (window_sales < few).map(names)
+
+
+def above_counts_by_group(offer, price, groups):
+    """(offers above the sale price, all offers) for each group, for `beta_range_table`."""
+    above = (offer > price).groupby(groups)
+    return {name: (int(yes), int(total)) for name, yes, total in
+            zip(above.sum().index, above.sum(), above.size())}

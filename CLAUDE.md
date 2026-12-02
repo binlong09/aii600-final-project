@@ -238,3 +238,26 @@ no added slides. The student's ideas map onto them like this:
   this machine against the 3.13.18 pin; assessed value as second baseline;
   rule for picking live listings (Step 4); the Talk plan section above still
   uses the old score names and must follow the 2026-11-29 entries.
+- 2026-11-30: the student confirmed the "assumption I trust least": prices
+  in the months after the data look like the last 12 months. The calibration
+  check, Beta range, and noise versus bias were explained with numbers (see
+  STUDY_NOTES.md). Choices for adding them to the notebook are with the
+  student. Not built yet.
+- 2026-12-01: Step 3 checks are in the notebook and pushed: calibration
+  (practice and test side by side), 95% Beta ranges, noise versus bias with
+  the small-zip table, the price level table, fig/residual_by_month.png.
+  Finding: on the test months prices were about 2.4% above the middle
+  estimate (about 3% April to June, 0.2% by September), largely the season,
+  so the offer was above the sale price 7.5% of the time, not 10%. The 80%
+  range held 76.9% on the test, 81.4% on the practice test. Student chose:
+  no season term (each month appears once in a 12 month window); assumption
+  trusted least = "Prices after my data look like the average of the last 12
+  months. The model has no term for the sale date or the season." See
+  decisions.md entries of 2026-11-30 and 2026-12-01. Never say "prices rose
+  after the data" as a fact: it is not proven.
+- Still open after that: PROPOSAL.md line 5 lists "sale date" as a feature;
+  fig/layers.png missing; template instruction paragraphs still in the
+  notebook; empty template sections (Simulation check, Decision, Limits);
+  Python 3.13.17 here against the 3.13.18 pin; assessed value as a second
+  baseline; rule for live listings (Step 4); the slides; the Talk plan above
+  still uses the old score names.
