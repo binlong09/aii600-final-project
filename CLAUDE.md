@@ -291,3 +291,11 @@ no added slides. The student's ideas map onto them like this:
   commit. Left before Dec 9: the student rehearses the three minutes from
   STUDY_NOTES.md; resend the collaborator invite to VadimSokolov if it was
   never accepted.
+- 2026-12-02: the professor's email overrides the README and the "three
+  minutes, title slide plus four" lines above: each talk is 6 minutes, the
+  template is a suggestion, at most 2 to 4 slides. Student chose: stay with
+  Quarto HTML (no PowerPoint), four slides with no title slide (Action,
+  Reason, Risk, Value; the question and name sit at the top of Action), and
+  a six minute script in STUDY_NOTES.md. See decisions.md 2026-12-02.
+  Rendered again and pushed. STUDY_NOTES.md is gitignored, so it does not
+  reach a second machine through git.
