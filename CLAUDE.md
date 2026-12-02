@@ -310,3 +310,7 @@ no added slides. The student's ideas map onto them like this:
   They are NOT part of presentation.html, which stays at four slides. Their
   numbers are typed from the notebook outputs: if the notebook changes,
   update and render appendix.qmd too. See decisions.md 2026-12-02.
+- 2026-12-02: the Action slide and the script now name the model before the
+  low estimate ("My model learned from 8,458 sales in Fairfax County, March
+  2025 to February 2026. For a new listing it gives a low, a middle, and a
+  high estimate."). The Action slide is full: nothing more fits on it.

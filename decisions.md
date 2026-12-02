@@ -148,3 +148,10 @@ This file is the history of the project. Append an entry when a choice changes t
 - Why. I expect the question "where do 702 and 584 thousand come from". The answer is a sum, and it is easier to follow on one page than by scrolling the notebook. The living area row also shows why I use quantile regression: 0.269 on the 10% line and 0.348 on the 90% line.
 - Alternative. Why this, not that. I rejected putting these pages after slide 4 in `presentation.html`, because my professor limited the deck to 4 slides and I do not know if backup slides count. I rejected using only the notebook, because finding the right cell takes time while people wait.
 - Revisit. The numbers on the backup pages are typed from the notebook's saved outputs. If I run the notebook again and a number changes, I must change `appendix.qmd` and render it again.
+
+## 2026-12-02: The model comes before the low estimate on my first slide
+
+- Decision. The Action slide now has one line before "Offer the low estimate": "My model learned from 8,458 sales in Fairfax County, March 2025 to February 2026. For a new listing it gives a low, a middle, and a high estimate." My script follows the same order.
+- Why. When I read the script aloud, "the low estimate" came before anyone knew there was a model. The listener needs to know where the estimate comes from first.
+- Alternative. Why this, not that. I rejected saying it only in the script and leaving the slide as it was, because the slide's first words would still be "the low estimate" with nothing before them. I rejected "trained on last year's data", because the model learned from March 2025 to February 2026, not from a calendar year.
+- Revisit. The slide is full now. If I add anything else to it, something has to come off.
