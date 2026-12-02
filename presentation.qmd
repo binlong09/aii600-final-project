@@ -34,7 +34,7 @@ Neither is priced below my low estimate. I would not rush to either.
 
 ![](fig/loss_per_house.png){width=90%}
 
-- A dollar offered above the sale price counts 9. A dollar below counts 1.
+- Loss for one house: 9 × the dollars my offer is above the sale price, or 1 × the dollars it is below. It is a penalty score, not dollars. A perfect offer scores 0.
 - Above $1.5 million, my offer was above the sale price 8.9% of the time. With the linear regression it was 14.8%.
 
 ## Risk

@@ -155,3 +155,10 @@ This file is the history of the project. Append an entry when a choice changes t
 - Why. When I read the script aloud, "the low estimate" came before anyone knew there was a model. The listener needs to know where the estimate comes from first.
 - Alternative. Why this, not that. I rejected saying it only in the script and leaving the slide as it was, because the slide's first words would still be "the low estimate" with nothing before them. I rejected "trained on last year's data", because the model learned from March 2025 to February 2026, not from a calendar year.
 - Revisit. The slide is full now. If I add anything else to it, something has to come off.
+
+## 2026-12-02: The Reason slide says what the loss is
+
+- Decision. The first line under the plot on the Reason slide is now: "Loss for one house: 9 × the dollars my offer is above the sale price, or 1 × the dollars it is below. It is a penalty score, not dollars. A perfect offer scores 0."
+- Why. The old line, "A dollar offered above the sale price counts 9. A dollar below counts 1.", did not say that the bars are a score. I read 323 thousand as an average miss in dollars myself, so the audience can too.
+- Alternative. Why this, not that. I rejected also writing "the bars show the average over 5,816 test sales" on the slide, because the plot title already says it.
+- Revisit. If someone still reads the bars as dollars, I use the example from my notes: a house sold for $800,000, an offer of $820,000 has a loss of 180,000.
