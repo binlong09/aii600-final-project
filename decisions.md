@@ -141,3 +141,10 @@ This file is the history of the project. Append an entry when a choice changes t
 - Why. The old line, "the price that only 10% of similar houses sold below", was hard for me to say and hard to follow when heard once. "1 out of 10" is the same statement in counts.
 - Alternative. Why this, not that. I rejected keeping the old line on the slide and explaining it only in speech, because I want the slide and my spoken words to match.
 - Revisit. If someone asks for the exact statement, it is: my offer is the 10% quantile of the sale price, given the features of the house.
+
+## 2026-12-02: Backup pages outside the deck
+
+- Decision. I keep two backup pages in a separate file, `appendix.html`, rendered from `appendix.qmd`. Page 1 shows the coefficients of the linear regression next to the 10%, 50%, and 90% quantile lines. Page 2 shows how my top offers for the two listings are built, term by term. I open them only if someone asks. If someone wants more detail, I open the notebook at the same sections.
+- Why. I expect the question "where do 702 and 584 thousand come from". The answer is a sum, and it is easier to follow on one page than by scrolling the notebook. The living area row also shows why I use quantile regression: 0.269 on the 10% line and 0.348 on the 90% line.
+- Alternative. Why this, not that. I rejected putting these pages after slide 4 in `presentation.html`, because my professor limited the deck to 4 slides and I do not know if backup slides count. I rejected using only the notebook, because finding the right cell takes time while people wait.
+- Revisit. The numbers on the backup pages are typed from the notebook's saved outputs. If I run the notebook again and a number changes, I must change `appendix.qmd` and render it again.

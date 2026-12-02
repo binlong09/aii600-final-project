@@ -305,3 +305,8 @@ no added slides. The student's ideas map onto them like this:
   The notebook has one more cell in "Two live listings": the low estimate
   of both listings term by term (hm.worked_quantile_example). The talk
   script (version 3, casual, with inline answers) is in STUDY_NOTES.md.
+- 2026-12-02: backup pages for Q&A live in appendix.qmd / appendix.html
+  (two pages: coefficients side by side, the two listings term by term).
+  They are NOT part of presentation.html, which stays at four slides. Their
+  numbers are typed from the notebook outputs: if the notebook changes,
+  update and render appendix.qmd too. See decisions.md 2026-12-02.

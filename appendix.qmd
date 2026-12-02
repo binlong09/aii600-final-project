@@ -1,0 +1,45 @@
+---
+pagetitle: "Backup pages: how the numbers are built"
+format:
+  revealjs:
+    embed-resources: true
+    self-contained-math: true
+    slide-number: true
+    width: 1280
+    height: 720
+---
+
+## Backup 1: the coefficients {.smaller}
+
+These pages are not part of my four slides. I open them only if someone asks. The numbers are copied from `analysis.ipynb`, section "Coefficients next to the linear regression".
+
+| Feature | Linear (middle) | Quantile 10% | Quantile 50% | Quantile 90% |
+|---|---|---|---|---|
+| Starting level | 10.3793 | 10.8665 | 10.5812 | 10.1832 |
+| **Log living area** | **0.3273** | **0.2694** | **0.2971** | **0.3483** |
+| Townhouse | -0.1204 | -0.1523 | -0.1182 | -0.1061 |
+| Age, per year | -0.0038 | -0.0044 | -0.0045 | -0.0040 |
+| Bedrooms | 0.0092 | 0.0072 | 0.0112 | 0.0193 |
+| Full baths | 0.0590 | 0.0590 | 0.0577 | 0.0588 |
+| Half baths | 0.0295 | 0.0420 | 0.0287 | 0.0219 |
+| Log lot | 0.0876 | 0.0750 | 0.0936 | 0.1020 |
+
+Living area is 0.269 on the 10% line and 0.348 on the 90% line. So a bigger house gets a wider gap between low and high. The linear regression has one number per feature and takes the same percent off every house of one type.
+
+## Backup 2: how my top offers are built {.smaller}
+
+Each row: one fact about the listing times its coefficient on the 10% line (notebook, "Two live listings").
+
+| Term | 1806 Cranberry Ln | 11657 Newbridge Ct |
+|---|---|---|
+| Starting level | 10.8665 | 10.8665 |
+| Log of living area (1,248 and 1,832 sq ft) | +1.9210 | +2.0244 |
+| Townhouse | | -0.1523 |
+| Age (49 and 52 years) | -0.2152 | -0.2284 |
+| Bedrooms (4 and 3) | +0.0289 | +0.0217 |
+| Full baths (3 and 2) | +0.1769 | +0.1179 |
+| Half baths (0 and 2) | | +0.0840 |
+| Log of lot (11,326 and 1,742 sq ft) | +0.6999 | +0.5595 |
+| Zip code 20191 | -0.0156 | -0.0156 |
+| **Sum: the log of the price** | **13.4624** | **13.2778** |
+| **e to the power of the sum** | **\$702,465** | **\$584,097** |
