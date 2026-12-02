@@ -761,3 +761,48 @@ def recovered_count(true_params, refit, within=2.0):
     """
     distance = ((refit.params - true_params) / refit.bse).abs()
     return int((distance <= within).sum()), len(distance)
+
+
+# ---------------------------------------------------------------- live listings
+
+LISTING_YEAR = 2026            # the year I looked at the listings, used for the age
+
+
+def listing_houses(listings, year=LISTING_YEAR):
+    """Give hand-typed listings the columns the methods need.
+
+    A listing has no sale price, so there is no price per square foot.
+    The age is counted to the year of the listing, as it is counted to
+    the year of the sale for a real sale.
+    """
+    out = listings.copy()
+    out["zip"] = out["zip"].astype(str)
+    out["age"] = year - out["year_built"]
+    return out
+
+
+def value_listings(listings, fitted, level=0.10):
+    """For each listing: the rule of thumb, my three estimates, and the flag.
+
+    Flagged means the asking price is below my low estimate. The linear
+    regression's low estimate is shown only for comparison.
+    """
+    houses = listing_houses(listings)
+    medians, qmodel = fitted["medians"], fitted["qmodel"]
+    kind = houses["property_type"]
+    low = quantile_estimate(houses, qmodel, level)
+    linear_low = estimate_at_level(model_fair_price(houses, fitted["model"]), kind,
+                                   fitted["model_cuts"], level)
+    table = pd.DataFrame({
+        "asking_price": houses["asking_price"],
+        "zip_median_per_sqft": houses["zip"].map(medians["zip_median"]).fillna(medians["county_median"]),
+        "zip_window_sales": houses["zip"].map(medians["zip_sales"]).fillna(0).astype(int),
+        "rule_of_thumb": baseline_fair_price(houses, medians),
+        "low_10": low,
+        "middle_50": quantile_estimate(houses, qmodel, 0.50),
+        "high_90": quantile_estimate(houses, qmodel, 0.90),
+        "linear_low_10": linear_low,
+        "asking_over_low": houses["asking_price"] / low,
+    })
+    table["flagged"] = np.where(table["asking_price"] < table["low_10"], "yes", "no")
+    return table

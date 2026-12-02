@@ -283,3 +283,11 @@ no added slides. The student's ideas map onto them like this:
   No reply on issue 1.
 - Left: Step 4 cell in the notebook, slides, one render, CHECKLIST.md ticks,
   final push.
+- 2026-12-01: Step 4 done (neither listing flagged: Cranberry Ln asking
+  $889,950 against low $702,465; Newbridge Ct asking $649,900 against low
+  $584,097). Slides written and rendered once, CHECKLIST.md ticked (the
+  group pull request line carries a sentence instead of a tick), final
+  state pushed. If presentation.qmd is edited again, render again in that
+  commit. Left before Dec 9: the student rehearses the three minutes from
+  STUDY_NOTES.md; resend the collaborator invite to VadimSokolov if it was
+  never accepted.

@@ -1,5 +1,6 @@
 ---
-title: "Project title"
+title: "What is the most I should offer for a house near Reston?"
+author: "Nghia Dang, AII 600"
 format:
   revealjs:
     embed-resources: true
@@ -9,18 +10,44 @@ format:
     height: 720
 ---
 
-## Action
+## Action {.smaller}
 
-What should be done. Replace this sentence.
+Offer the low estimate: the price that only 10% of similar houses sold below. Visit the listings priced below it first.
+
+Two listings in Reston, picked by a fixed rule on December 1:
+
+| | 1806 Cranberry Ln (house) | 11657 Newbridge Ct (townhouse) |
+|---|---|---|
+| Asking price | $889,950 | $649,900 |
+| Rule of thumb | $554,412 | $813,848 |
+| **Low: my top offer** | **$702,465** | **$584,097** |
+| Middle | $825,326 | $672,934 |
+| High | $1,006,993 | $816,567 |
+| Flagged | no | no |
+
+Neither is priced below my low estimate. I would not rush to either.
 
 ## Reason
 
-Why, in the decision maker's units. The held-out score in `analysis.ipynb` has to agree with this slide.
+![](fig/loss_per_house.png){width=90%}
+
+- A dollar offered above the sale price counts 9. A dollar below counts 1.
+- Above $1.5 million, my offer was above the sale price 8.9% of the time. With the linear regression it was 14.8%.
 
 ## Risk
 
-The main risk of the action: a probability or a cost, not the held-out score.
+About 1 offer in 13 (7.5%) was above the sale price, by $43,530 on average.
+
+- The sale price is the highest bid. A low offer mostly wins the houses other buyers passed over.
+- A flagged house may be cheap for a reason the data cannot see. The model flags a house to visit. It does not replace an inspection.
+- 1806 Cranberry Ln had a forced sale in August for $641,250. It is listed three months later at $889,950. The county data cannot see what changed.
 
 ## Value
 
-What it is worth to be less wrong, in the units of the loss.
+In the units of my loss, per house:
+
+- Against the rule of thumb, the model is worth 117,301.
+- Against the linear regression, 8,169.
+- A perfect prediction would be worth 205,389 more.
+
+A better formula on the same data adds little. What is left is mostly what the data cannot see.
