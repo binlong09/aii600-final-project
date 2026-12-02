@@ -32,7 +32,9 @@ every choice in a live 3-minute talk. The student decides. The AI advises and bu
    comment the "why".
 7. Small mechanical tasks (installing packages, fixing a bug, formatting) do
    not need approval. Just report them.
-8. Never push to GitHub without the student's OK.
+8. Push to GitHub after every commit (changed 2026-12-02: the student said
+   "always push after you changed", so each change reaches the second
+   machine). Still no force-push.
 9. Keep this file up to date when decisions change.
 10. Keep a running record in STUDY_NOTES.md so the student understands every
     step and can build the slide deck from it. Three sections there:
