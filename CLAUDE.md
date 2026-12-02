@@ -261,3 +261,25 @@ no added slides. The student's ideas map onto them like this:
   Python 3.13.17 here against the 3.13.18 pin; assessed value as a second
   baseline; rule for live listings (Step 4); the slides; the Talk plan above
   still uses the old score names.
+- 2026-12-01: notebook is complete for checklist sections 1 to 6: layer
+  diagram, simulation check (seed 600), Decision, Limits, template text
+  removed. .python-version is now 3.13.17 (the kernel that ran the notebook),
+  so the "3.13.18" lines above are out of date. Proposal line 5 no longer
+  lists sale date. No assessed value baseline. Worth against the rule of
+  thumb is 117,301 per house (not 117,300). Quarto 1.11.9 installed here.
+- Step 4 rule (decisions.md 2026-12-01): newest single family and newest
+  townhouse on Zillow in 20190/20191/20194, active only, no new construction,
+  foreclosures, auctions; skip a house whose own sale is in the training
+  data; living area = finished area above ground (equals county SFLA).
+  Listings: 1806 Cranberry Ln 20191 (single family, 1,248 sq ft above
+  ground, 1977, 4 bed, 3 full bath, lot 0.26 acres; county shows a "Duress"
+  sale 2026-08-12 at $641,250, so it is likely a resale after a forced sale)
+  and 11657 Newbridge Ct 20191 (townhouse, 1,832 sq ft, 1974, 3 bed, 2 full
+  2 half, lot 1,742 sq ft, asking $649,900). 1602 Fellowship Sq was skipped.
+- Slide choices: Risk number = test result (about 1 offer in 13, 7.5%, above
+  the sale price by $43,530 on average); Reason = fig/loss_per_house.png plus
+  one line on houses above $1.5 million (8.9% against 14.8%). The Talk plan
+  section above is replaced by the one in STUDY_NOTES.md dated 2026-12-01.
+  No reply on issue 1.
+- Left: Step 4 cell in the notebook, slides, one render, CHECKLIST.md ticks,
+  final push.

@@ -656,3 +656,108 @@ def above_counts_by_group(offer, price, groups):
     above = (offer > price).groupby(groups)
     return {name: (int(yes), int(total)) for name, yes, total in
             zip(above.sum().index, above.sum(), above.size())}
+
+
+# ---------------------------------------------------------------- simulation check
+
+SIMULATION_SEED = 600          # the seed for the fake prices, also in the notebook text
+
+
+def simulate_prices(window, model, seed=SIMULATION_SEED):
+    """Fake prices for the real houses, from a model whose numbers I know.
+
+    Fake log price = the fitted sum for the house + bell-curve noise with
+    the linear regression's error spread. Why: if I refit on these prices
+    I know which coefficients I should get back.
+    """
+    result = model["result"]
+    spread = np.sqrt(result.mse_resid)
+    noise = np.random.default_rng(seed).normal(0.0, spread, len(window))
+    fake = window.copy()
+    fake["price"] = np.exp(result.fittedvalues + noise)
+    return fake, spread
+
+
+def low_line_shift(spread, level=0.10):
+    """How far below the middle the true low line sits in the fake data.
+
+    With bell-curve noise, 10% of values fall more than 1.2816 spreads
+    below the middle. So the true 10% line is the middle line with its
+    intercept lowered by 1.2816 x spread.
+    """
+    return stats.norm.ppf(level) * spread
+
+
+def recovery_table(model, fake_model, fake_qmodel, spread, names, level=0.10):
+    """True coefficients next to the ones the refits found on the fake prices."""
+    truth = model["result"].params
+    linear, low = fake_model["result"], fake_qmodel["fits"][level]
+    true_low = truth.copy()
+    true_low["intercept"] = truth["intercept"] + low_line_shift(spread, level)
+    table = pd.DataFrame({
+        "true, middle line": truth, "refit, linear": linear.params,
+        "standard error": linear.bse,
+        f"true, {level:.0%} line": true_low, f"refit, {level:.0%} quantile": low.params,
+        "standard error ": low.bse})
+    return table.loc[names]
+
+
+def low_over_middle_by_band(low, middle):
+    """Median of low estimate / middle estimate, by price band of the middle.
+
+    Why: with one error spread for all houses this ratio is the same in
+    every band. If it falls with price, prices spread more for expensive
+    houses.
+    """
+    band = pd.cut(middle, PRICE_BANDS, labels=PRICE_BAND_NAMES)
+    return (low / middle).groupby(band, observed=True).agg(houses="size", low_over_middle="median")
+
+
+# ---------------------------------------------------------------- decision and limits
+
+def offer_for(one_house, qmodel, level=0.10, **changes):
+    """The offer for one house after changing some of its features.
+
+    `changes` maps a column to a function of the old value, for example
+    living_area_sqft=lambda area: 1.10 * area.
+    """
+    changed = one_house.copy()
+    for column, change in changes.items():
+        changed[column] = change(changed[column])
+    return quantile_estimate(changed, qmodel, level).iloc[0]
+
+
+def offer_moves(one_house, qmodel, cases):
+    """How the offer for one house moves, one row per case.
+
+    `cases` maps a row name to (level, changes). The first row is the
+    reference the other rows are compared with.
+    """
+    offers = pd.Series({name: offer_for(one_house, qmodel, level, **changes)
+                        for name, (level, changes) in cases.items()})
+    start = offers.iloc[0]
+    return pd.DataFrame({"offer_dollars": offers, "change_dollars": offers - start,
+                         "change_percent": 100 * (offers / start - 1)})
+
+
+def value_of_less_wrong(loss_per_house, mine="quantile regression"):
+    """What the offer method is worth per house, in the units of my loss.
+
+    The loss of another method minus the loss of mine. A perfect
+    prediction has loss 0, so my own loss is the most a better model or
+    more data could still be worth.
+    """
+    rows = {f"against the {name}": other - loss_per_house[mine]
+            for name, other in loss_per_house.items() if name != mine}
+    rows["still to gain (a perfect prediction has loss 0)"] = loss_per_house[mine]
+    return pd.Series(rows, name="loss per house")
+
+
+def recovered_count(true_params, refit, within=2.0):
+    """How many refitted coefficients are within `within` standard errors of the truth.
+
+    Why: with 50 coefficients a few land further away by chance alone.
+    About 95 in 100 should be within two standard errors.
+    """
+    distance = ((refit.params - true_params) / refit.bse).abs()
+    return int((distance <= within).sum()), len(distance)
