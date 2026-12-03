@@ -15,7 +15,7 @@ format:
 
 My model learned from 8,458 sales in Fairfax County, March 2025 to February 2026. For a new listing it gives a low, a middle, and a high estimate.
 
-Offer the low estimate. Out of 10 similar houses, only 1 sold for less than this price. Visit first the listings that ask less than it.
+Offer the low estimate. The model fits it so that 9 in 10 of the sales it learned from sold for more. Visit first the listings that ask less than it.
 
 Two listings in Reston, picked by a fixed rule on December 1:
 

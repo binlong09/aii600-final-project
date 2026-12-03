@@ -169,3 +169,10 @@ This file is the history of the project. Append an entry when a choice changes t
 - Why. This is how I use the model. It saves me time. A listing that asks less than my low estimate gets a visit first, and the same low estimate is my top offer.
 - Alternative. Why this, not that. I rejected keeping only "What is the most I should offer?", because it sounds as if the model gives a fair price, and my Risk slide says it cannot do that without a visit. I rejected dropping the offer from the question, because my loss, 9 for a dollar too high and 1 for a dollar too low, is about offers.
 - Revisit. My proposal and notebook still state the question as "what is the most I should offer". They already say that a listing asking less than the low estimate is the one to visit, so I leave them.
+
+## 2026-12-02: The first slide says how the low estimate is fitted
+
+- Decision. The action line on my first slide is now: "Offer the low estimate. The model fits it so that 9 in 10 of the sales it learned from sold for more. Visit first the listings that ask less than it."
+- Why. The old words, "Out of 10 similar houses, only 1 sold for less than this price", sound as if the model finds similar houses. It does not. It fits one formula to all the sales. I asked that question myself, so the audience can too.
+- Alternative. Why this, not that. I rejected "a house sells for more than it about 9 times in 10", because that is a promise about new houses, and on my test it was about 12 in 13. The new line is only about the sales the model learned from, where 9 in 10 holds by how the fit works.
+- Revisit. If someone asks what "fits" means, I show the first backup page with the coefficients of the 10% line.
