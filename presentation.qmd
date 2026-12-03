@@ -1,5 +1,5 @@
 ---
-pagetitle: "What is the most I should offer for a house near Reston?"
+pagetitle: "Which houses near Reston should I visit, and what is the most I should offer?"
 format:
   revealjs:
     embed-resources: true
@@ -11,7 +11,7 @@ format:
 
 ## Action {.smaller}
 
-**What is the most I should offer for a house near Reston?** Nghia Dang, AII 600
+**Which houses near Reston should I visit, and what is the most I should offer?** Nghia Dang, AII 600
 
 My model learned from 8,458 sales in Fairfax County, March 2025 to February 2026. For a new listing it gives a low, a middle, and a high estimate.
 

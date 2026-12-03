@@ -162,3 +162,10 @@ This file is the history of the project. Append an entry when a choice changes t
 - Why. The old line, "A dollar offered above the sale price counts 9. A dollar below counts 1.", did not say that the bars are a score. I read 323 thousand as an average miss in dollars myself, so the audience can too.
 - Alternative. Why this, not that. I rejected also writing "the bars show the average over 5,816 test sales" on the slide, because the plot title already says it.
 - Revisit. If someone still reads the bars as dollars, I use the example from my notes: a house sold for $800,000, an offer of $820,000 has a loss of 180,000.
+
+## 2026-12-02: The first slide asks which houses to visit, then what to offer
+
+- Decision. The top line of my first slide is now "Which houses near Reston should I visit, and what is the most I should offer?". My talk opens with the same story: there are many listings, I cannot see them all, so the model picks the houses worth a visit.
+- Why. This is how I use the model. It saves me time. A listing that asks less than my low estimate gets a visit first, and the same low estimate is my top offer.
+- Alternative. Why this, not that. I rejected keeping only "What is the most I should offer?", because it sounds as if the model gives a fair price, and my Risk slide says it cannot do that without a visit. I rejected dropping the offer from the question, because my loss, 9 for a dollar too high and 1 for a dollar too low, is about offers.
+- Revisit. My proposal and notebook still state the question as "what is the most I should offer". They already say that a listing asking less than the low estimate is the one to visit, so I leave them.
